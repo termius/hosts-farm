@@ -958,6 +958,23 @@ services:
     ports:
       - "22101:22"
 
+  key-mldsa-ed25519:
+    mem_limit: 64m
+    build:
+      context: .
+      dockerfile: openssh-dev/Dockerfile
+      args:
+        UBUNTU_VERSION: "24.04"
+        OPENSSH_REF: "V_10_6_P2"
+    environment:
+      ADMIN: sa
+      CONFIG: sshd_config_mldsa_ed25519
+      HOST_KEY_TYPES: mldsa44-ed25519
+      PUB_KEY_NAME: id_mldsa44_ed25519.pub id_mldsa44_ed25519_aes128-ctr.pub
+    restart: "unless-stopped"
+    ports:
+      - "22102:22"
+
   ssh-dev-1:
     mem_limit: 64m
     build:
