@@ -6,6 +6,4 @@ AuthorizedKeysFile .ssh/authorized_keys
 LogLevel DEBUG3
 SyslogFacility AUTHPRIV
 PrintLastLog no
-HostKey /etc/ssh/id_mldsa44_ed25519
-HostKeyAlgorithms ssh-mldsa44-ed25519
 PubkeyAcceptedAlgorithms ssh-mldsa44-ed25519

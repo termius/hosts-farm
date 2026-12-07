@@ -7,6 +7,6 @@ TrustedUserCAKeys /tmp/ca_mldsa44_ed25519.pub
 LogLevel DEBUG3
 SyslogFacility AUTHPRIV
 PrintLastLog no
-HostKey /etc/ssh/id_mldsa44_ed25519
+HostKey /etc/ssh/ssh_host_mldsa44_ed25519_key
 HostKeyAlgorithms ssh-mldsa44-ed25519
 PubkeyAcceptedAlgorithms ssh-mldsa44-ed25519-cert

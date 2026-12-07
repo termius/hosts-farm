@@ -969,7 +969,6 @@ services:
     environment:
       ADMIN: sa
       CONFIG: sshd_config_mldsa_ed25519
-      HOST_KEY_NAME: id_mldsa44_ed25519
       PUB_KEY_NAME: id_mldsa44_ed25519.pub id_mldsa44_ed25519_aes128-ctr.pub
     restart: "unless-stopped"
     ports:
@@ -986,7 +985,7 @@ services:
     environment:
       ADMIN: sa
       CONFIG: sshd_config_mldsa_ed25519_cert
-      HOST_KEY_NAME: id_mldsa44_ed25519
+      HOST_KEY_NAME: ssh_host_mldsa44_ed25519_key
     restart: "unless-stopped"
     ports:
       - "22103:22"
