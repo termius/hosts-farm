@@ -1,0 +1,12 @@
+PubkeyAuthentication yes
+HostbasedAuthentication no
+PasswordAuthentication no
+AllowGroups remote
+AuthorizedKeysFile .ssh/authorized_keys
+TrustedUserCAKeys /tmp/ca_mldsa44_ed25519.pub
+LogLevel DEBUG3
+SyslogFacility AUTHPRIV
+PrintLastLog no
+HostKey /etc/ssh/ssh_host_mldsa44_ed25519_key
+HostKeyAlgorithms ssh-mldsa44-ed25519
+PubkeyAcceptedAlgorithms ssh-mldsa44-ed25519-cert
