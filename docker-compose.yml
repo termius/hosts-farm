@@ -988,7 +988,7 @@ services:
       HOST_KEY_NAME: ssh_host_mldsa44_ed25519_key
     restart: "unless-stopped"
     ports:
-      - "22104:22"
+      - "22103:22"
 
   ssh-dev-1:
     mem_limit: 64m
@@ -1048,7 +1048,7 @@ services:
       ADMIN_PASS: pass
     restart: "unless-stopped"
     ports:
-      - "22103:23"
+      - "2220:23"
 
   mosh-key:
     mem_limit: 64m
