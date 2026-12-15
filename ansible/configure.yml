@@ -1,0 +1,98 @@
+# Installs Docker, adds swap and allows SSH logins only with a key.
+- name: Configure the farm server
+  hosts: farm
+  gather_facts: false
+  become: true
+  tags: configure
+  handlers:
+    - name: Restart ssh
+      ansible.builtin.service:
+        name: ssh
+        state: restarted
+
+    - name: Restart docker
+      ansible.builtin.service:
+        name: docker
+        state: restarted
+  tasks:
+    - name: Wait for SSH
+      ansible.builtin.wait_for_connection:
+        timeout: 300
+
+    - name: Wait for cloud-init
+      ansible.builtin.command: cloud-init status --wait
+      changed_when: false
+
+    - name: Gather facts
+      ansible.builtin.setup:
+
+    - name: Add the Docker apt repository
+      ansible.builtin.deb822_repository:
+        name: docker
+        types: deb
+        uris: https://download.docker.com/linux/ubuntu
+        suites: "{{ ansible_distribution_release }}"
+        components: stable
+        architectures: "{{ 'arm64' if ansible_architecture == 'aarch64' else 'amd64' }}"
+        signed_by: https://download.docker.com/linux/ubuntu/gpg
+
+    - name: Install Docker
+      ansible.builtin.apt:
+        name:
+          - docker-ce
+          - docker-ce-cli
+          - containerd.io
+          - docker-buildx-plugin
+          - docker-compose-plugin
+        update_cache: true
+
+    - name: Rotate container logs, internet scanners fill them up
+      ansible.builtin.copy:
+        dest: /etc/docker/daemon.json
+        content: |
+          {
+            "log-driver": "json-file",
+            "log-opts": {"max-size": "10m", "max-file": "3"}
+          }
+        mode: "0644"
+      notify: Restart docker
+
+    - name: Create the swap file
+      ansible.builtin.command: fallocate -l {{ swap_size_mb }}M /swapfile
+      args:
+        creates: /swapfile
+      register: swap_file
+      when: swap_size_mb | int > 0
+
+    - name: Enable the swap  # noqa: no-handler
+      when: swap_file is changed
+      block:
+        - name: Restrict the swap file
+          ansible.builtin.file:
+            path: /swapfile
+            mode: "0600"
+
+        - name: Format the swap file
+          ansible.builtin.command: mkswap /swapfile
+          changed_when: true
+
+        - name: Turn the swap on
+          ansible.builtin.command: swapon /swapfile
+          changed_when: true
+
+    - name: Keep the swap after reboot
+      ansible.builtin.lineinfile:
+        path: /etc/fstab
+        line: /swapfile none swap sw 0 0
+      when: swap_size_mb | int > 0
+
+    - name: Harden SSH
+      ansible.builtin.copy:
+        dest: /etc/ssh/sshd_config.d/10-hosts-farm.conf
+        content: |
+          PermitRootLogin prohibit-password
+          PasswordAuthentication no
+          KbdInteractiveAuthentication no
+        mode: "0644"
+        validate: /usr/sbin/sshd -t -f %s
+      notify: Restart ssh

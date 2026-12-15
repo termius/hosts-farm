@@ -1,0 +1,105 @@
+# DigitalOcean
+do_api_url: https://api.digitalocean.com/v2
+do_api_token: "{{ lookup('ansible.builtin.env', 'DO_API_TOKEN') }}"
+
+droplet_name: hosts-farm
+droplet_tag: ci-host-farm
+droplet_region: sfo3
+# Building liboqs for key-oqs needs more than 2 GB without swap
+droplet_size: s-2vcpu-2gb
+droplet_image: ubuntu-24-04-x64
+
+# The server's own SSH (port 22) is reachable only from these addresses: the VPN egress.
+admin_ssh_sources:
+  - 52.53.131.31/32
+
+# Ports of the farm services open to everyone, CI runners included.
+# The SOCKS and HTTP proxies (1080, 8888-8890) stay closed so they don't become open proxies.
+farm_inbound_rules:
+  - {protocol: tcp, ports: "2201-2299"}
+  - {protocol: tcp, ports: "22000-22299"}
+  # mosh
+  - {protocol: udp, ports: "60001-60030"}
+  - {protocol: icmp}
+
+swap_size_mb: 4096
+
+# Farm deployment
+farm_repo: https://github.com/termius/hosts-farm.git
+farm_branch: master
+farm_dir: /opt/hosts-farm
+farm_project: hosts-farm
+# Only the services used by the nodejs tests in CI.
+# The rest of docker-compose.yml is stopped and removed, except the dependencies of these.
+# The proxies (1080, 8888, 8890) are local-only tests, so they aren't here.
+farm_services:
+  - pass
+  - key
+  - ed25519
+  - ecdsa-nistp256
+  - ecdsa-nistp384
+  - ecdsa-nistp521
+  - dsa
+  - rsa-pkcs8
+  - putty
+  - rsa-sha2-512
+  - disabled-rsa-sha
+  - key-oqs
+  - key-mldsa
+  - chacha20-poly1305_at_openssh.com
+  - chacha-poly-with-hmac
+  - aes128-ctr
+  - aes192-ctr
+  - aes256-ctr
+  - aes128-gcm
+  - aes256-gcm
+  - aes128-cbc
+  - aes192-cbc
+  - aes256-cbc
+  - hmac-sha1
+  - hmac-sha1-etm
+  - hmac-sha1-96
+  - hmac-sha1-96-etm
+  - hmac-sha2-256
+  - hmac-sha2-256-etm
+  - hmac-sha2-512
+  - hmac-sha2-512-etm
+  - hmac-md5
+  - hmac-md5-etm
+  - hmac-md5-96
+  - hmac-md5-96-etm
+  - umac-64
+  - umac-64-etm
+  - umac-128
+  - umac-128-etm
+  - curve25519-sha256
+  - ecdh-sha2-nistp256
+  - ecdh-sha2-nistp384
+  - ecdh-sha2-nistp521
+  - diffie-hellman-group1-sha1
+  - diffie-hellman-group14-sha1
+  - diffie-hellman-group14-sha256
+  - diffie-hellman-group16-sha512
+  - diffie-hellman-group18-sha512
+  - diffie-hellman-group-exchange-sha1
+  - diffie-hellman-group-exchange-sha256
+  - hostkey-rsa
+  - hostkey-ed25519
+  - key-ssh-7.6
+  - key-ssh-8.2
+  - key-ssh-10
+  - rocky
+  - dropbear
+  - dropbear-ed25519
+  - dropbear-ecdsa
+  - tinyssh
+  - multiple-auths
+  - keyboard-interactive-pass
+  - keyboard-interactive-custom
+  - key-and-valid-keyboard
+  - key-and-valid-keyboard-single-attempt
+  - sftp-disabled
+  - client-cert
+  - banner
+  - chain1
+  - telnet

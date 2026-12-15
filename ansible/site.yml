@@ -1,0 +1,11 @@
+- name: Provision the droplet
+  ansible.builtin.import_playbook: provision.yml
+
+- name: Configure the server
+  ansible.builtin.import_playbook: configure.yml
+
+- name: Add a user
+  ansible.builtin.import_playbook: users.yml
+
+- name: Deploy the farm
+  ansible.builtin.import_playbook: deploy.yml

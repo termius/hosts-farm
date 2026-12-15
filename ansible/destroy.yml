@@ -1,0 +1,43 @@
+# Deletes the droplet and its firewall. Requires `-e confirm_destroy=<droplet_name>`.
+- name: Destroy the droplet on DigitalOcean
+  hosts: localhost
+  gather_facts: false
+  module_defaults:
+    ansible.builtin.uri:
+      headers:
+        Authorization: "Bearer {{ do_api_token }}"
+      return_content: true
+  tasks:
+    - name: Check the confirmation
+      ansible.builtin.assert:
+        that: confirm_destroy | default('') == droplet_name
+        fail_msg: Pass `-e confirm_destroy={{ droplet_name }}` to delete the droplet
+        quiet: true
+
+    - name: Find the droplet
+      ansible.builtin.uri:
+        url: "{{ do_api_url }}/droplets?tag_name={{ droplet_tag }}&per_page=200"
+      register: do_droplets
+
+    - name: Delete the droplet
+      ansible.builtin.uri:
+        url: "{{ do_api_url }}/droplets/{{ item.id }}"
+        method: DELETE
+        status_code: 204
+      loop: "{{ do_droplets.json.droplets | selectattr('name', 'eq', droplet_name) }}"
+      loop_control:
+        label: "{{ item.name }} ({{ item.id }})"
+
+    - name: List the firewalls
+      ansible.builtin.uri:
+        url: "{{ do_api_url }}/firewalls?per_page=200"
+      register: do_firewalls
+
+    - name: Delete the firewall
+      ansible.builtin.uri:
+        url: "{{ do_api_url }}/firewalls/{{ item.id }}"
+        method: DELETE
+        status_code: 204
+      loop: "{{ do_firewalls.json.firewalls | selectattr('name', 'eq', droplet_name) }}"
+      loop_control:
+        label: "{{ item.name }}"
