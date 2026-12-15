@@ -47,6 +47,11 @@ chmod 666 /var/log/auth.log
 rm /etc/ssh/ssh_host_*_key
 ssh-keygen -t ed25519 -f /etc/ssh/ssh_host_ed25519_key
 
+for KEY in ${HOST_KEY_NAME}; do
+    cp "/tmp/${KEY}" /etc/ssh/
+    chmod 600 "/etc/ssh/${KEY}"
+done
+
 echo 'Start daemon'
 echo "$@"
 exec "$@"
