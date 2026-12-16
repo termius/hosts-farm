@@ -1,0 +1,109 @@
+# Creates the droplet and its cloud firewall through the DigitalOcean API, or finds the existing
+# droplet, and adds it to the `farm` group for the next plays.
+- name: Provision the droplet on DigitalOcean
+  hosts: localhost
+  gather_facts: false
+  tags: always
+  module_defaults:
+    ansible.builtin.uri:
+      headers:
+        Authorization: "Bearer {{ do_api_token }}"
+      body_format: json
+      return_content: true
+  tasks:
+    - name: Check the API token
+      ansible.builtin.assert:
+        that: do_api_token | length > 0
+        fail_msg: Set DO_API_TOKEN, e.g. `export DO_API_TOKEN=$(op read 'op://...')`
+        quiet: true
+
+    - name: List the SSH keys of the account
+      ansible.builtin.uri:
+        url: "{{ do_api_url }}/account/keys?per_page=200"
+      register: do_keys
+
+    - name: Remember the SSH keys, Ansible logs in as root with them on a new droplet
+      ansible.builtin.set_fact:
+        do_ssh_keys: "{{ do_keys.json.ssh_keys }}"
+
+    - name: Check that the account has SSH keys
+      ansible.builtin.assert:
+        that: do_ssh_keys | length > 0
+        fail_msg: Add your SSH key in DigitalOcean, Settings → Security → SSH keys
+        quiet: true
+
+    - name: Find the droplet
+      ansible.builtin.uri:
+        url: "{{ do_api_url }}/droplets?tag_name={{ droplet_tag }}&per_page=200"
+      register: do_droplets
+
+    - name: Create the droplet
+      ansible.builtin.uri:
+        url: "{{ do_api_url }}/droplets"
+        method: POST
+        body:
+          name: "{{ droplet_name }}"
+          region: "{{ droplet_region }}"
+          size: "{{ droplet_size }}"
+          image: "{{ droplet_image }}"
+          ssh_keys: "{{ do_ssh_keys | map(attribute='id') | list }}"
+          tags: ["{{ droplet_tag }}"]
+          monitoring: true
+        status_code: 202
+      register: do_new_droplet
+      when: do_droplets.json.droplets | selectattr('name', 'eq', droplet_name) | length == 0
+
+    - name: Remember the droplet id
+      ansible.builtin.set_fact:
+        droplet_id: >-
+          {{ do_new_droplet.json.droplet.id if do_new_droplet is not skipped else
+             (do_droplets.json.droplets | selectattr('name', 'eq', droplet_name) | first).id }}
+
+    - name: Wait until the droplet is active and has a public IP
+      ansible.builtin.uri:
+        url: "{{ do_api_url }}/droplets/{{ droplet_id }}"
+      register: do_droplet
+      until: >-
+        do_droplet.json.droplet.status == 'active' and
+        do_droplet.json.droplet.networks.v4 | selectattr('type', 'eq', 'public') | length > 0
+      retries: 30
+      delay: 10
+
+    - name: Remember the droplet IP
+      ansible.builtin.set_fact:
+        droplet_ip: "{{ (do_droplet.json.droplet.networks.v4 | selectattr('type', 'eq', 'public') | first).ip_address }}"
+
+    - name: List the firewalls
+      ansible.builtin.uri:
+        url: "{{ do_api_url }}/firewalls?per_page=200"
+      register: do_firewalls
+
+    - name: Create or update the firewall
+      ansible.builtin.uri:
+        url: "{{ do_api_url }}/firewalls{{ '/' ~ existing.id if existing else '' }}"
+        method: "{{ 'PUT' if existing else 'POST' }}"
+        body:
+          name: "{{ droplet_name }}"
+          droplet_ids: ["{{ droplet_id | int }}"]
+          inbound_rules: >-
+            {{ [{'protocol': 'tcp', 'ports': '22', 'sources': {'addresses': admin_ssh_sources}}]
+               + farm_inbound_rules | map('combine', {'sources': {'addresses': anywhere}}) | list }}
+          outbound_rules:
+            - {protocol: tcp, ports: "0", destinations: {addresses: "{{ anywhere }}"}}
+            - {protocol: udp, ports: "0", destinations: {addresses: "{{ anywhere }}"}}
+            - {protocol: icmp, destinations: {addresses: "{{ anywhere }}"}}
+        status_code: [200, 202]
+      vars:
+        existing: "{{ do_firewalls.json.firewalls | selectattr('name', 'eq', droplet_name) | first | default(none) }}"
+        anywhere: ["0.0.0.0/0", "::/0"]
+
+    - name: Add the droplet to the farm group
+      ansible.builtin.add_host:
+        name: "{{ droplet_name }}"
+        groups: farm
+        ansible_host: "{{ droplet_ip }}"
+        ansible_user: root
+
+    - name: Show the droplet
+      ansible.builtin.debug:
+        msg: "{{ droplet_name }} ({{ droplet_id }}): {{ droplet_ip }}"

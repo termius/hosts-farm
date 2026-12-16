@@ -1,0 +1,76 @@
+# Checks out the farm from GitHub on the server and brings the services up one by one there.
+- name: Deploy the farm
+  hosts: farm
+  become: true
+  tags: deploy
+  vars:
+    compose: docker compose -p {{ farm_project }} --project-directory {{ farm_dir }}
+  tasks:
+    - name: Install git
+      ansible.builtin.apt:
+        name: git
+
+    - name: Check out the farm
+      ansible.builtin.git:
+        repo: "{{ farm_repo }}"
+        version: "{{ farm_branch }}"
+        dest: "{{ farm_dir }}"
+        # Drop local edits made on the server
+        force: true
+
+    - name: Check the service list
+      ansible.builtin.assert:
+        that: farm_services | length > 0
+        fail_msg: farm_services is empty
+        quiet: true
+
+    - name: Bring up the services
+      ansible.builtin.command: "{{ compose }} up -d --build {{ item }}"
+      loop: "{{ farm_services }}"
+      register: farm_up
+      changed_when: farm_up.stderr is search('Created|Recreated|Started')
+
+    - name: Find the services that are neither listed nor needed by the listed ones
+      ansible.builtin.shell: |
+        set -o pipefail
+        {{ compose }} config --format json | python3 -c '
+        import json, sys
+        services = json.load(sys.stdin)["services"]
+        needed, queue = set(), sys.argv[1:]
+        while queue:
+            name = queue.pop()
+            if name not in needed:
+                needed.add(name)
+                queue.extend(services[name].get("depends_on", {}))
+        print("\n".join(sorted(set(services) - needed)))
+        ' {{ farm_services | map('quote') | join(' ') }}
+      args:
+        executable: /bin/bash
+      register: farm_unlisted
+      changed_when: false
+
+    - name: Remove the unlisted services
+      ansible.builtin.command: "{{ compose }} rm -s -f {{ farm_unlisted.stdout_lines | join(' ') }}"
+      register: farm_rm
+      changed_when: farm_rm.stderr is search('Removed')
+      when: farm_unlisted.stdout_lines | length > 0
+
+    - name: Remove dangling images
+      ansible.builtin.command: docker image prune -f
+      register: farm_prune
+      changed_when: "farm_prune.stdout is not search('Total reclaimed space: 0B')"
+
+    - name: List the containers
+      ansible.builtin.command: "{{ compose }} ps -a --format json"
+      register: farm_ps
+      changed_when: false
+
+    - name: Check that every listed service is running
+      ansible.builtin.assert:
+        that: not_running | length == 0
+        fail_msg: "Not running: {{ not_running | join(', ') }}"
+        success_msg: "{{ running | length }} containers are running"
+      vars:
+        containers: "{{ farm_ps.stdout_lines | map('from_json') | list }}"
+        running: "{{ containers | selectattr('State', 'eq', 'running') | map(attribute='Service') | list }}"
+        not_running: "{{ farm_services | difference(running) }}"

@@ -1,0 +1,67 @@
+# Adds a user with sudo, a password and an SSH key. Leave the login empty to skip,
+# or pass `-e user_login=... -e user_password=... -e user_public_key=...` to skip the prompts.
+- name: Add a user
+  hosts: farm
+  gather_facts: false
+  become: true
+  tags: users
+  vars_prompt:
+    - name: user_login
+      prompt: Login of the user to add (empty to skip)
+      private: false
+      default: ""
+    - name: user_password
+      prompt: Password of the user, for sudo
+      private: true
+      confirm: true
+      default: ""
+    - name: user_public_key
+      prompt: Public SSH key of the user, the whole line (ssh-ed25519 AAAA... comment)
+      private: false
+      default: ""
+  tasks:
+    - name: Add the user
+      when: user_login | length > 0
+      block:
+        - name: Check the password
+          ansible.builtin.assert:
+            that: user_password | length > 0
+            fail_msg: The password is empty
+            quiet: true
+
+        - name: Check the key
+          ansible.builtin.assert:
+            that: user_public_key | trim is match('^(ssh-|ecdsa-|sk-)\\S+ \\S+')
+            fail_msg: "Not a public SSH key: {{ user_public_key }}"
+            quiet: true
+
+        - name: Create the user
+          ansible.builtin.user:
+            name: "{{ user_login }}"
+            shell: /bin/bash
+            groups: [sudo, docker]
+            append: true
+
+        - name: Set the password
+          ansible.builtin.command: chpasswd
+          args:
+            stdin: "{{ user_login }}:{{ user_password }}"
+          no_log: true
+          changed_when: true
+
+        - name: Create the SSH directory
+          ansible.builtin.file:
+            path: /home/{{ user_login }}/.ssh
+            state: directory
+            owner: "{{ user_login }}"
+            group: "{{ user_login }}"
+            mode: "0700"
+
+        - name: Add the SSH key
+          ansible.builtin.lineinfile:
+            path: /home/{{ user_login }}/.ssh/authorized_keys
+            line: "{{ user_public_key | trim }}"
+            create: true
+            owner: "{{ user_login }}"
+            group: "{{ user_login }}"
+            mode: "0600"

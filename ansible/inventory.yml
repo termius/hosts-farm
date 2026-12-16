@@ -1,0 +1,6 @@
+# The farm host is added by provision.yml from the DigitalOcean API, so only localhost is listed.
+all:
+  hosts:
+    localhost:
+      ansible_connection: local
+      ansible_python_interpreter: "{{ ansible_playbook_python }}"
