@@ -19,6 +19,10 @@ RUN apt-get update -y && apt-get upgrade -y && \
   rm -rf /var/lib/apt/lists/*
 ENV LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8
 
+# Keep sshd debug messages in auth.log, newer syslog-ng configs drop them
+RUN sed -i 's/^filter f_auth .*/filter f_auth { facility(auth, authpriv); };/' /etc/syslog-ng/syslog-ng.conf && \
+  grep -q '^filter f_auth { facility(auth, authpriv); };' /etc/syslog-ng/syslog-ng.conf
+
 FROM base
 
 ADD sshd_configs_raw /tmp/
