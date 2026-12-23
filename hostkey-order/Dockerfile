@@ -11,7 +11,6 @@ ADD hostkey-order/entrypoint.sh /usr/bin/entrypoint.sh
 RUN chmod +x /usr/bin/entrypoint.sh
 
 ADD sanitize-auth-log.sh /usr/bin/sanitize-auth-log.sh
-ADD zshrc /tmp/
 RUN chmod +x /usr/bin/sanitize-auth-log.sh
 
 ENTRYPOINT ["/usr/bin/entrypoint.sh"]

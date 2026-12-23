@@ -9,7 +9,6 @@ ADD otp/entrypoint.sh /usr/bin/entrypoint.sh
 ADD otp/sshd_config /etc/ssh/sshd_config
 ADD ${PAM_CONFIG} /etc/pam.d/sshd
 ADD otp/otpw /tmp/otpw
-ADD zshrc /tmp/
 
 RUN chmod +x /usr/bin/entrypoint.sh
 CMD /usr/bin/entrypoint.sh

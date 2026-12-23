@@ -19,7 +19,6 @@ RUN bash -lic 'declare -F __ghostty_precmd >/dev/null' \
 ADD shell-integration/entrypoint.sh /usr/bin/entrypoint.sh
 ADD shell-integration/sshd_config /tmp/
 ADD keys /tmp/
-ADD zshrc /tmp/
 
 RUN chmod +x /usr/bin/entrypoint.sh
 CMD /usr/bin/entrypoint.sh

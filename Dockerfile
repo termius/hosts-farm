@@ -13,8 +13,7 @@ RUN apt-get update -y && apt-get upgrade -y && \
     locales ca-certificates netbase \
     openssh-server openssh-sftp-server xauth gettext-base syslog-ng \
     vttest tmux byobu vim mc htop curl wget nano less file ncurses-term \
-    bb cmatrix libaa-bin \
-    zsh git && \
+    bb cmatrix libaa-bin && \
   locale-gen en_US.UTF-8 && update-locale LC_ALL="en_US.UTF-8" && \
   rm -rf /var/lib/apt/lists/*
 ENV LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8
@@ -27,7 +26,6 @@ FROM base
 
 ADD sshd_configs_raw /tmp/
 ADD keys /tmp/
-ADD zshrc /tmp/
 COPY --chmod=755 entrypoint.sh sanitize-auth-log.sh /usr/bin/
 
 RUN cat > /etc/ssh/ssh_banner <<'EOF'

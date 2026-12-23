@@ -6,7 +6,6 @@ RUN apt-get update -y && \
 
 ADD telnet/telnet /etc/xinetd.d/
 ADD telnet/entrypoint.sh /usr/bin/entrypoint.sh
-ADD zshrc /tmp/
 
 RUN chmod +x /usr/bin/entrypoint.sh
 

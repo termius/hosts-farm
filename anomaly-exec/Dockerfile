@@ -9,7 +9,6 @@ RUN chmod +x /usr/bin/entrypoint.sh
 ADD sanitize-auth-log.sh /usr/bin/sanitize-auth-log.sh
 RUN chmod +x /usr/bin/sanitize-auth-log.sh
 ADD anomaly-exec/bashrc /tmp/
-ADD zshrc /tmp/
 
 ARG SSH_SERVER_NAME=OpenSSH
 # The name must be as long as "OpenSSH": this patches the binaries in place.

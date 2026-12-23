@@ -8,7 +8,6 @@ ADD entrypoint.sh /usr/bin/entrypoint.sh
 ADD sshd_configs_raw /tmp/
 ADD keys /tmp/
 ADD dropbear/dropbear_config /etc/config/dropbear
-ADD zshrc /tmp/
 
 RUN chmod +x /usr/bin/entrypoint.sh
 ENTRYPOINT ["/usr/bin/entrypoint.sh"]

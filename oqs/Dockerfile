@@ -26,8 +26,7 @@ RUN mkdir -p /var/empty
 
 ADD sshd_configs_raw /tmp/
 ADD keys /tmp/
-ADD zshrc /tmp/
-COPY --chmod=755 oqs/entrypoint.sh sanitize-auth-log.sh /usr/bin/
+COPY --chmod=755 openssh-dev/entrypoint.sh sanitize-auth-log.sh /usr/bin/
 
 ENTRYPOINT ["/usr/bin/entrypoint.sh"]
 CMD /openssh/sshd -f /etc/ssh/sshd_config -D

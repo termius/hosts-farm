@@ -12,7 +12,6 @@ FROM base
 ADD keyboard-interactive-pass/entrypoint.sh /usr/bin/entrypoint.sh
 ADD keyboard-interactive-pass/sshd_config /etc/ssh/sshd_config
 ADD keyboard-interactive-custom/pam_sshd /etc/pam.d/sshd
-ADD zshrc /tmp/
 COPY --from=builder /app/termius-pam.so /lib/security/termius-pam.so
 
 RUN chmod +x /usr/bin/entrypoint.sh

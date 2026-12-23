@@ -5,7 +5,6 @@ ADD client-cert/sshd_config_sha1 /etc/ssh/sshd_config
 ADD client-cert/ca.pub /etc/ssh/ca.pub
 
 ADD sanitize-auth-log.sh /usr/bin/sanitize-auth-log.sh
-ADD zshrc /tmp/
 RUN chmod +x /usr/bin/sanitize-auth-log.sh
 
 RUN chmod +x /usr/bin/entrypoint.sh
