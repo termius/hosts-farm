@@ -1,5 +1,4 @@
 # Copyright (c) 2020 Termius Corporation.
-version: "2"
 
 services:
   # Shared base image. It is only built, never started (scale: 0).
@@ -931,6 +930,8 @@ services:
       - "2260:22"
 
   key-ssh-5.9:
+    # The ubuntu:12.04 image is published for amd64 only
+    platform: linux/amd64
     mem_limit: 64m
     build:
       context: .
@@ -1233,8 +1234,8 @@ services:
       additional_contexts:
         base: service:base
     environment:
-      AUTHY_API_KEY: ${AUTHY_API_KEY}
-      ADMIN_LIST: ${ADMIN_LIST}
+      AUTHY_API_KEY: ${AUTHY_API_KEY:-}
+      ADMIN_LIST: ${ADMIN_LIST:-}
       # template for it is "unixUserName:email:countrycode:phoneNumber unixUserName:email:countrycode:phoneNumber"
     restart: "unless-stopped"
     ports:
@@ -1248,8 +1249,8 @@ services:
       additional_contexts:
         base: service:base
     environment:
-      AUTHY_API_KEY: ${AUTHY_API_KEY}
-      ADMIN_LIST: ${ADMIN_LIST}
+      AUTHY_API_KEY: ${AUTHY_API_KEY:-}
+      ADMIN_LIST: ${ADMIN_LIST:-}
       # template for it is "unixUserName:email:countrycode:phoneNumber unixUserName:email:countrycode:phoneNumber"
     restart: "unless-stopped"
     ports:

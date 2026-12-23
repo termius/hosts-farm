@@ -5,4 +5,4 @@ ADD client-cert/sshd_config /etc/ssh/sshd_config
 ADD client-cert/ca.pub /etc/ssh/ca.pub
 
 RUN chmod +x /usr/bin/entrypoint.sh
-CMD /usr/bin/entrypoint.sh
+CMD ["/usr/bin/entrypoint.sh"]

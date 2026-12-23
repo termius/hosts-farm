@@ -7,5 +7,4 @@ ADD authykey/sshd_config /etc/ssh/sshd_config
 ADD authykey/id_rsa.pub /tmp/id_rsa.pub
 
 RUN chmod +x /usr/bin/entrypoint.sh
-ENTRYPOINT /usr/bin/entrypoint.sh
-CMD /usr/sbin/sshd -D
+ENTRYPOINT ["/usr/bin/entrypoint.sh"]

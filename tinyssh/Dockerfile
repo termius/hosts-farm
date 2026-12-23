@@ -13,4 +13,4 @@ RUN chmod +x /usr/bin/sanitize-auth-log.sh
 RUN tinysshd-makekey /etc/tinyssh/sshkeydir
 
 ENTRYPOINT ["/usr/bin/entrypoint.sh"]
-CMD tcpserver -HRDl0 0.0.0.0 22 /usr/sbin/tinysshd -v -s /etc/tinyssh/sshkeydir
+CMD ["tcpserver", "-HRDl0", "0.0.0.0", "22", "/usr/sbin/tinysshd", "-v", "-s", "/etc/tinyssh/sshkeydir"]

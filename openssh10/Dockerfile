@@ -23,4 +23,4 @@ ADD keys /tmp/
 COPY --chmod=755 openssh-dev/entrypoint.sh sanitize-auth-log.sh /usr/bin/
 
 ENTRYPOINT ["/usr/bin/entrypoint.sh"]
-CMD /usr/sbin/sshd -D
+CMD ["/usr/sbin/sshd", "-D"]

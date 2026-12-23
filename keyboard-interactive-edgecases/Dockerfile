@@ -6,4 +6,4 @@ ADD keys /tmp/
 ADD keyboard-interactive-edgecases/entrypoint.sh /usr/bin/entrypoint.sh
 
 RUN chmod +x /usr/bin/entrypoint.sh
-CMD /usr/bin/entrypoint.sh
+CMD ["/usr/bin/entrypoint.sh"]

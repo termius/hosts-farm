@@ -37,4 +37,4 @@ RUN ln -s /usr/libexec/in.telnetd /usr/sbin/in.telnetd
 ADD telnet-echo-issue/telnet /etc/xinetd.d/
 COPY --chmod=755 telnet/entrypoint.sh /usr/bin/entrypoint.sh
 
-ENTRYPOINT /usr/bin/entrypoint.sh
+ENTRYPOINT ["/usr/bin/entrypoint.sh"]

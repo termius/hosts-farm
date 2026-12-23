@@ -15,4 +15,4 @@ ADD keyboard-interactive-custom/pam_sshd /etc/pam.d/sshd
 COPY --from=builder /app/termius-pam.so /lib/security/termius-pam.so
 
 RUN chmod +x /usr/bin/entrypoint.sh
-CMD /usr/bin/entrypoint.sh
+CMD ["/usr/bin/entrypoint.sh"]

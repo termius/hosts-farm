@@ -21,4 +21,4 @@ ADD shell-integration/sshd_config /tmp/
 ADD keys /tmp/
 
 RUN chmod +x /usr/bin/entrypoint.sh
-CMD /usr/bin/entrypoint.sh
+CMD ["/usr/bin/entrypoint.sh"]

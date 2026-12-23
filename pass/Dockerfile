@@ -10,4 +10,4 @@ ADD pass/sshd_config pass/sshd_config_export_key /tmp/
 ADD keys /tmp/
 
 RUN chmod +x /usr/bin/entrypoint.sh
-CMD /usr/bin/entrypoint.sh
+CMD ["/usr/bin/entrypoint.sh"]

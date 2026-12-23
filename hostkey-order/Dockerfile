@@ -14,5 +14,5 @@ ADD sanitize-auth-log.sh /usr/bin/sanitize-auth-log.sh
 RUN chmod +x /usr/bin/sanitize-auth-log.sh
 
 ENTRYPOINT ["/usr/bin/entrypoint.sh"]
-CMD /usr/sbin/sshd -D
+CMD ["/usr/sbin/sshd", "-D"]
 

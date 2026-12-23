@@ -12,4 +12,4 @@ RUN chmod +x /usr/bin/entrypoint.sh
 ADD sanitize-auth-log.sh /usr/bin/sanitize-auth-log.sh
 RUN chmod +x /usr/bin/sanitize-auth-log.sh
 
-CMD /usr/bin/entrypoint.sh
+CMD ["/usr/bin/entrypoint.sh"]

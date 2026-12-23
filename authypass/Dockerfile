@@ -7,5 +7,4 @@ ADD authypass/sshd_config /etc/ssh/sshd_config
 ADD authypass/set_password.sh /usr/bin/set_password.sh
 
 RUN chmod +x /usr/bin/entrypoint.sh /usr/bin/set_password.sh
-ENTRYPOINT /usr/bin/entrypoint.sh
-CMD /usr/sbin/sshd -D
+ENTRYPOINT ["/usr/bin/entrypoint.sh"]

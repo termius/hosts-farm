@@ -34,4 +34,4 @@ Visit https://google.com to proceed.
 EOF
 
 ENTRYPOINT ["/usr/bin/entrypoint.sh"]
-CMD /usr/sbin/sshd -D
+CMD ["/usr/sbin/sshd", "-D"]

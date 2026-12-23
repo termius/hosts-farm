@@ -13,4 +13,4 @@ ADD entrypoint.sh /usr/bin/entrypoint.sh
 ADD keys /tmp/
 
 RUN chmod +x /usr/bin/entrypoint.sh
-CMD /usr/bin/entrypoint.sh
+CMD ["/usr/bin/entrypoint.sh"]

@@ -5,4 +5,4 @@ ADD multiple-auths/sshd_config /etc/ssh/sshd_config
 ADD keys /tmp/
 
 RUN chmod +x /usr/bin/entrypoint.sh
-CMD /usr/bin/entrypoint.sh
+CMD ["/usr/bin/entrypoint.sh"]

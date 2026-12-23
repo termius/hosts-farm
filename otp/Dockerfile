@@ -11,4 +11,4 @@ ADD ${PAM_CONFIG} /etc/pam.d/sshd
 ADD otp/otpw /tmp/otpw
 
 RUN chmod +x /usr/bin/entrypoint.sh
-CMD /usr/bin/entrypoint.sh
+CMD ["/usr/bin/entrypoint.sh"]

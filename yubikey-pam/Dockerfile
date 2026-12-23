@@ -10,5 +10,5 @@ ADD yubikey-pam/pam_sshd /etc/pam.d/sshd
 ADD yubikey-pam/yubico_passw /var/yubico_passw
 
 RUN chmod +x /usr/bin/entrypoint.sh
-CMD /usr/bin/entrypoint.sh
+CMD ["/usr/bin/entrypoint.sh"]
 
