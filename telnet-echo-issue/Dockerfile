@@ -1,16 +1,9 @@
-FROM ubuntu:22.04
+FROM ubuntu:26.04 AS builder
 
-RUN apt-get update -y && apt-get install -y locales && \
-  locale-gen en_US.UTF-8 && update-locale LC_ALL="en_US.UTF-8"
-ENV LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 DEBIAN_FRONTEND=noninteractive
-
-RUN apt-get update -y && apt-get upgrade -y && \
-  apt-get install -y xinetd gettext-base syslog-ng \
-    tmux byobu emacs vim mc htop curl nano \
-    bb cmatrix libaa-bin \
-    zsh git \
-    build-essential autoconf automake libtool texinfo libncurses-dev libreadline-dev \
-    bison help2man
+RUN apt-get update -y && \
+  apt-get install -y --no-install-recommends \
+    ca-certificates git build-essential autoconf automake autopoint libtool texinfo libncurses-dev libreadline-dev \
+    bison help2man gperf rsync
 
 # Clone inetutils and build telnetd from source with patch
 WORKDIR /tmp/inetutils-build
@@ -31,16 +24,17 @@ RUN cd /tmp/inetutils-build && \
   make -C telnetd install && \
   ls -la /usr/libexec/telnetd
 
-# Ensure telnetd is named in.telnetd and in the expected location for xinetd
-RUN mv /usr/libexec/telnetd /usr/libexec/in.telnetd && \
-  ln -s /usr/libexec/in.telnetd /usr/sbin/in.telnetd && \
-  ls -la /usr/sbin/in.telnetd
+FROM base
 
-WORKDIR /
+RUN apt-get update -y && \
+  apt-get install -y --no-install-recommends xinetd && \
+  rm -rf /var/lib/apt/lists/*
+
+# Ensure telnetd is named in.telnetd and in the expected location for xinetd
+COPY --from=builder /usr/libexec/telnetd /usr/libexec/in.telnetd
+RUN ln -s /usr/libexec/in.telnetd /usr/sbin/in.telnetd
 
 ADD telnet-echo-issue/telnet /etc/xinetd.d/
-ADD telnet-echo-issue/entrypoint.sh /usr/bin/entrypoint.sh
-
-RUN chmod +x /usr/bin/entrypoint.sh
+COPY --chmod=755 telnet-echo-issue/entrypoint.sh /usr/bin/entrypoint.sh
 
 ENTRYPOINT /usr/bin/entrypoint.sh

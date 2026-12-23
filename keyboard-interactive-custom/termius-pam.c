@@ -1,5 +1,6 @@
 // Copyright (c) 2022 Termius Corporation.
 #include <security/pam_modules.h>
+#include <stdlib.h>
 #include <syslog.h>
 
 int pam_sm_authenticate(pam_handle_t *pamh, int flags, int argc,

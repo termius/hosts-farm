@@ -31,6 +31,10 @@ add_credential() {
 }
 
 envsubst < /tmp/$CONFIG > "/etc/ssh/sshd_config"
+# OpenSSH 9.8+ blocks clients that fail authentication repeatedly. Older versions reject the option.
+if grep -aqi persourcepenalties /usr/sbin/sshd; then
+    printf '\nPerSourcePenalties no\n' >> /etc/ssh/sshd_config
+fi
 
 mkdir /var/run/sshd
 

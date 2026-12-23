@@ -8,3 +8,6 @@ SyslogFacility AUTH
 UsePAM yes
 Subsystem       sftp    /usr/lib/openssh/sftp-server
 PrintLastLog no
+
+# Do not block clients that fail authentication repeatedly
+PerSourcePenalties no

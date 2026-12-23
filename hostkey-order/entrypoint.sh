@@ -29,6 +29,8 @@ add_credential() {
 }
 
 envsubst < /tmp/$CONFIG > "/etc/ssh/sshd_config"
+# Do not block clients that fail authentication repeatedly
+printf '\nPerSourcePenalties no\n' >> /etc/ssh/sshd_config
 
 mkdir /var/run/sshd
 

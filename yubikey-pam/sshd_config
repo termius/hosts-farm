@@ -5,3 +5,6 @@ ChallengeResponseAuthentication yes
 PasswordAuthentication no
 UsePAM yes
 PrintLastLog no
+
+# Do not block clients that fail authentication repeatedly
+PerSourcePenalties no

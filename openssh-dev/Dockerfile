@@ -1,16 +1,8 @@
-ARG UBUNTU_VERSION=24.04
-FROM ubuntu:${UBUNTU_VERSION}
+FROM ubuntu:26.04 AS builder
 ARG OPENSSH_REF=5f98660
 
-RUN apt-get update -y && apt-get install -y locales && \
-  locale-gen en_US.UTF-8 && update-locale LC_ALL="en_US.UTF-8"
-ENV LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 DEBIAN_FRONTEND=noninteractive
-
-RUN apt-get update -y && apt-get upgrade -y && \
-  apt-get install -y gettext-base syslog-ng \
-    vttest tmux byobu emacs vim mc htop curl nano \
-    bb cmatrix libaa-bin \
-    zsh git build-essential autoconf zlib1g-dev libssl-dev
+RUN apt-get update -y && \
+  apt-get install -y --no-install-recommends ca-certificates git build-essential autoconf automake zlib1g-dev libssl-dev
 
 RUN git clone https://github.com/openssh/openssh-portable.git \
     && cd openssh-portable \
@@ -20,18 +12,18 @@ RUN git clone https://github.com/openssh/openssh-portable.git \
 
 RUN cd openssh-portable \
     && make -j$(nproc) \
-    && make install
+    && make install-nokeys DESTDIR=/out
+
+FROM base
+
+# Replaces the packaged OpenSSH from the base image; its /etc/ssh is kept.
+COPY --from=builder /out/usr/ /usr/
+RUN mkdir -p /var/lib/sshd && chmod 755 /var/lib/sshd
 
 ADD sshd_configs_raw /tmp/
 ADD keys /tmp/
-
-ADD openssh-dev/entrypoint.sh /usr/bin/entrypoint.sh
-RUN chmod +x /usr/bin/entrypoint.sh
-
-ADD sanitize-auth-log.sh /usr/bin/sanitize-auth-log.sh
-RUN chmod +x /usr/bin/sanitize-auth-log.sh
-
 ADD zshrc /tmp/
+COPY --chmod=755 openssh-dev/entrypoint.sh sanitize-auth-log.sh /usr/bin/
 
 ENTRYPOINT ["/usr/bin/entrypoint.sh"]
 CMD /usr/sbin/sshd -D
