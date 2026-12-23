@@ -76,5 +76,5 @@ int pam_sm_open_session(pam_handle_t *pamh, int flags, int argc,
 }
 
 int pam_sm_setcred(pam_handle_t *pamh, int flags, int argc, const char **argv) {
-  return PAM_IGNORE;
+  return PAM_SUCCESS;
 }

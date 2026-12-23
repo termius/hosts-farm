@@ -12,7 +12,12 @@ create_user() {
 
 add_credential() {
     mkdir -p /home/$1/.ssh/
-    echo "$ADMIN:$ADMIN_PASS" | chpasswd
+    if [ -n "$ADMIN_PASS" ]; then
+        echo "$ADMIN:$ADMIN_PASS" | chpasswd
+    else
+        # No valid password, but not locked: with "UsePAM no" sshd rejects locked accounts even with a key
+        usermod -p '*' $1
+    fi
 
     (cd /tmp && cat $PUB_KEY_NAME > /home/$1/.ssh/authorized_keys)
     chmod 700 /home/$1/.ssh
