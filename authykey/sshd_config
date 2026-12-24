@@ -6,3 +6,6 @@ LogLevel DEBUG3
 SyslogFacility AUTH
 ForceCommand /usr/local/bin/authy-ssh login
 PrintLastLog no
+
+# Do not block clients that fail authentication repeatedly
+PerSourcePenalties no

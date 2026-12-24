@@ -8,7 +8,7 @@ case $- in
       *)
         echo 'only shell is enabled, this exec channels kills the ssh session'
         # Kill the sshd that runs this ssh session
-        kill $(pidof sshd | sed "s, .*,,g");;
+        kill $(pidof sshd-session | sed "s, .*,,g");;
 esac
 
 # don't put duplicate lines or lines starting with space in the history.

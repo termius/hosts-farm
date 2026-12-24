@@ -6,3 +6,6 @@ LogLevel DEBUG3
 SyslogFacility AUTHPRIV
 UsePAM yes
 PrintLastLog no
+
+# Do not block clients that fail authentication repeatedly
+PerSourcePenalties no

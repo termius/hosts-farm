@@ -7,3 +7,6 @@ LogLevel DEBUG3
 PrintLastLog no
 Subsystem sftp /usr/lib/openssh/sftp-server -l DEBUG3
 AcceptEnv LANG LC_*
+
+# Do not block clients that fail authentication repeatedly
+PerSourcePenalties no

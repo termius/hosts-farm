@@ -9,3 +9,5 @@ Subsystem sftp /usr/lib/openssh/sftp-server -l DEBUG3
 AcceptEnv LANG LC_*
 PubkeyAcceptedAlgorithms ssh-rsa-cert-v01@openssh.com
 
+# Do not block clients that fail authentication repeatedly
+PerSourcePenalties no

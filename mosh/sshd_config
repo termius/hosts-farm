@@ -6,3 +6,6 @@ AuthorizedKeysFile .ssh/authorized_keys
 LogLevel DEBUG3
 SyslogFacility AUTH
 PrintLastLog no
+
+# Do not block clients that fail authentication repeatedly
+PerSourcePenalties no

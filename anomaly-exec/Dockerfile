@@ -1,14 +1,4 @@
-FROM ubuntu:22.04
-
-RUN apt-get update -y && apt-get install -y locales && \
-  locale-gen en_US.UTF-8 && update-locale LC_ALL="en_US.UTF-8"
-ENV LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 DEBIAN_FRONTEND=noninteractive
-
-RUN apt-get update -y && apt-get upgrade -y && \
-  apt-get install -y openssh-server gettext-base syslog-ng \
-    vttest tmux byobu emacs vim mc htop curl nano \
-    bb cmatrix libaa-bin \
-    zsh git
+FROM base
 
 ADD sshd_configs_raw /tmp/
 ADD keys /tmp/
@@ -20,9 +10,9 @@ ADD sanitize-auth-log.sh /usr/bin/sanitize-auth-log.sh
 RUN chmod +x /usr/bin/sanitize-auth-log.sh
 ADD anomaly-exec/bashrc /tmp/
 
-ADD zshrc /tmp/
 ARG SSH_SERVER_NAME=OpenSSH
-RUN sed -i'' "s/OpenSSH_8.2p1/${SSH_SERVER_NAME}_8.2p1/g" /usr/sbin/sshd
+# The name must be as long as "OpenSSH": this patches the binaries in place.
+RUN sed -i "s/OpenSSH_\([0-9.]*p[0-9]\)/${SSH_SERVER_NAME}_\1/g" /usr/sbin/sshd /usr/lib/openssh/sshd-*
 
 ENTRYPOINT ["/usr/bin/entrypoint.sh"]
-CMD /usr/sbin/sshd -D
+CMD ["/usr/sbin/sshd", "-D"]

@@ -6,8 +6,7 @@ FROM balenalib/rpi-raspbian:bullseye-20220125
 RUN apt-get update -y && apt-get upgrade -y && \
   apt-get install -y openssh-server gettext-base syslog-ng \
     vttest tmux byobu emacs vim mc htop curl nano \
-    bb cmatrix libaa-bin \
-    zsh git
+    bb cmatrix libaa-bin
 
 ADD sshd_configs_raw /tmp/
 ADD keys /tmp/
@@ -18,7 +17,5 @@ RUN chmod +x /usr/bin/entrypoint.sh
 ADD sanitize-auth-log.sh /usr/bin/sanitize-auth-log.sh
 RUN chmod +x /usr/bin/sanitize-auth-log.sh
 
-ADD zshrc /tmp/
-
 ENTRYPOINT ["/usr/bin/entrypoint.sh"]
-CMD /usr/sbin/sshd -D
+CMD ["/usr/sbin/sshd", "-D"]

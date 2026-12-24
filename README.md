@@ -13,20 +13,28 @@ Repository with Docker containers with ssh servers.
 
 ## Run
 
-To run ssh/telnet servers you'll demand on [Docker](https://www.docker.com)
-and [docker-compose](https://pypi.python.org/pypi/docker-compose).
+To run ssh/telnet servers you'll need [Docker](https://www.docker.com) with the
+[Compose plugin](https://docs.docker.com/compose/). The legacy `docker-compose` v1 is not supported:
+images are built on top of the shared `base` service, which v1 can't do.
 
 ```bash
-docker-compose up
+docker compose up
 ```
+
+## Images
+
+- `base` is the shared Ubuntu 26.04 image with OpenSSH and terminal tools. It's the `base` stage of the
+  root [Dockerfile](/Dockerfile). The `base` service is only built, it never runs.
+- Hosts that need an older OpenSSH have their own base image, set with the `UBUNTU_VERSION` build argument.
+- Hosts with software built from source compile it in a separate stage, so compilers don't get into the final image.
 
 ## How to add more options
 
 When you want to add new server configuration follow step below:
 
 - create new configuration directory with **meaningful** Name in repository root;
-- add `Dockerfile` and to new configuration directory;
-- add new service with the same configuration name to `docker-compose.yml`;
+- add `Dockerfile` to new configuration directory and start it with `FROM base`;
+- add new service with the same configuration name to `docker-compose.yml`, with `base: service:base` in `additional_contexts`;
 - use environment variable in `docker-compose.yml` where it's needed.
 
 ## Table of available hosts

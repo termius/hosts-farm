@@ -7,3 +7,6 @@ SyslogFacility AUTHPRIV
 ${PAM_CONFIG}
 ${MAX_AUTH_TRIES}
 PrintLastLog no
+
+# Do not block clients that fail authentication repeatedly
+PerSourcePenalties no

@@ -4,11 +4,6 @@
 create_user() {
     groupadd remote
     useradd -s /bin/bash -d /home/$1 -G remote -m $1
-
-    git clone --depth=1 https://github.com/romkatv/powerlevel10k.git /home/$1/powerlevel10k
-    echo "source ~/powerlevel10k/powerlevel10k.zsh-theme" >>/home/$1/.zshrc
-    echo "source /tmp/zshrc" >>/home/$1/.zshrc
-    (cat /tmp/bashrc > /home/$1/.bashrc)
 }
 
 add_credential() {
@@ -29,6 +24,8 @@ add_credential() {
 }
 
 envsubst < /tmp/$CONFIG > "/etc/ssh/sshd_config"
+# Do not block clients that fail authentication repeatedly
+printf '\nPerSourcePenalties no\n' >> /etc/ssh/sshd_config
 
 mkdir /var/run/sshd
 

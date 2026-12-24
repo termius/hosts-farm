@@ -1,7 +1,14 @@
 # Copyright (c) 2020 Termius Corporation.
-version: "2"
 
 services:
+  # Shared base image. It is only built, never started (scale: 0).
+  # Dockerfiles use it as `FROM base` via `additional_contexts`.
+  base:
+    build:
+      context: .
+      target: base
+    scale: 0
+
   # Pass:
 
   pass:
@@ -9,6 +16,8 @@ services:
     build:
       context: .
       dockerfile: pass/Dockerfile
+      additional_contexts:
+        base: service:base
     environment:
       ADMIN: sa
       ADMIN_PASS: pass
@@ -22,6 +31,8 @@ services:
     build:
       context: .
       dockerfile: shell-integration/Dockerfile
+      additional_contexts:
+        base: service:base
     environment:
       ADMIN: sa
       ADMIN_PASS: pass
@@ -146,7 +157,11 @@ services:
 
   dsa:
     mem_limit: 64m
-    build: .
+    # OpenSSH 10 dropped DSA, so this host needs an older release.
+    build:
+      context: .
+      args:
+        UBUNTU_VERSION: 22.04
     environment:
       ADMIN: sa
       CONFIG: sshd_config_dsa
@@ -205,6 +220,8 @@ services:
     build:
       context: .
       dockerfile: client-cert/Dockerfile
+      additional_contexts:
+        base: service:base
     environment:
       ADMIN: sa
       CONFIG: sshd_config
@@ -217,6 +234,8 @@ services:
     build:
       context: .
       dockerfile: client-cert/Dockerfile_sha1
+      additional_contexts:
+        base: service:base
     environment:
       ADMIN: sa
       CONFIG: sshd_config
@@ -669,6 +688,8 @@ services:
     build:
       context: .
       dockerfile: multiple-auths/Dockerfile
+      additional_contexts:
+        base: service:base
     environment:
       ADMIN: sa
       ADMIN_PASS: pass
@@ -682,6 +703,8 @@ services:
     build:
       context: .
       dockerfile: keyboard-interactive-pass/Dockerfile
+      additional_contexts:
+        base: service:base
     environment:
       ADMIN: sa
       ADMIN_PASS: pass
@@ -694,6 +717,8 @@ services:
     build:
       context: .
       dockerfile: keyboard-interactive-edgecases/Dockerfile
+      additional_contexts:
+        base: service:base
     environment:
       ADMIN: sa
       ADMIN_PASS: pass
@@ -708,6 +733,8 @@ services:
     build:
       context: .
       dockerfile: keyboard-interactive-edgecases/Dockerfile
+      additional_contexts:
+        base: service:base
     environment:
       ADMIN: sa
       PUB_KEY_NAME: id_rsa.pub id_rsa_encrypted.pub
@@ -721,6 +748,8 @@ services:
     build:
       context: .
       dockerfile: keyboard-interactive-edgecases/Dockerfile
+      additional_contexts:
+        base: service:base
     environment:
       ADMIN: sa
       ADMIN_PASS: pass
@@ -736,6 +765,8 @@ services:
     build:
       context: .
       dockerfile: keyboard-interactive-custom/Dockerfile
+      additional_contexts:
+        base: service:base
     environment:
       ADMIN: sa
       ADMIN_PASS: pass
@@ -750,6 +781,8 @@ services:
     build:
       context: .
       dockerfile: hostkey-order/Dockerfile
+      additional_contexts:
+        base: service:base
     environment:
       ADMIN: sa
       ADMIN_PASS: pass
@@ -764,6 +797,8 @@ services:
     build:
       context: .
       dockerfile: hostkey-order/Dockerfile
+      additional_contexts:
+        base: service:base
     environment:
       ADMIN: sa
       ADMIN_PASS: pass
@@ -778,6 +813,8 @@ services:
     build:
       context: .
       dockerfile: hostkey-order/Dockerfile
+      additional_contexts:
+        base: service:base
     environment:
       ADMIN: sa
       ADMIN_PASS: pass
@@ -794,6 +831,8 @@ services:
     build:
       context: .
       dockerfile: dropbear/Dockerfile
+      additional_contexts:
+        base: service:base
     environment:
       ADMIN: sa
       ADMIN_PASS: pass
@@ -807,6 +846,8 @@ services:
     build:
       context: .
       dockerfile: dropbear/Dockerfile
+      additional_contexts:
+        base: service:base
     environment:
       ADMIN: sa
       ADMIN_PASS: pass
@@ -821,6 +862,8 @@ services:
     build:
       context: .
       dockerfile: dropbear/Dockerfile
+      additional_contexts:
+        base: service:base
     environment:
       ADMIN: sa
       ADMIN_PASS: pass
@@ -835,6 +878,8 @@ services:
     build:
       context: .
       dockerfile: tinyssh/Dockerfile
+      additional_contexts:
+        base: service:base
     environment:
       ADMIN: sa
       PUB_KEY_NAME: id_ed25519.pub
@@ -885,6 +930,8 @@ services:
       - "2260:22"
 
   key-ssh-5.9:
+    # The ubuntu:12.04 image is published for amd64 only
+    platform: linux/amd64
     mem_limit: 64m
     build:
       context: .
@@ -917,8 +964,8 @@ services:
     build:
       context: .
       dockerfile: openssh10/Dockerfile
-      args:
-        UBUNTU_VERSION: "22.04"
+      additional_contexts:
+        base: service:base
     environment:
       ADMIN: sa
       KEX: mlkem768x25519-sha256
@@ -933,8 +980,8 @@ services:
     build:
       context: .
       dockerfile: oqs/Dockerfile
-      args:
-        UBUNTU_VERSION: "22.04"
+      additional_contexts:
+        base: service:base
     environment:
       ADMIN: sa
       CONFIG: sshd_config_oqs
@@ -948,8 +995,8 @@ services:
     build:
       context: .
       dockerfile: oqs/Dockerfile
-      args:
-        UBUNTU_VERSION: "22.04"
+      additional_contexts:
+        base: service:base
     environment:
       ADMIN: sa
       CONFIG: sshd_config_mldsa
@@ -963,8 +1010,9 @@ services:
     build:
       context: .
       dockerfile: openssh-dev/Dockerfile
+      additional_contexts:
+        base: service:base
       args:
-        UBUNTU_VERSION: "24.04"
         OPENSSH_REF: "V_10_6_P2"
     environment:
       ADMIN: sa
@@ -979,8 +1027,9 @@ services:
     build:
       context: .
       dockerfile: openssh-dev/Dockerfile
+      additional_contexts:
+        base: service:base
       args:
-        UBUNTU_VERSION: "24.04"
         OPENSSH_REF: "V_10_6_P2"
     environment:
       ADMIN: sa
@@ -995,8 +1044,9 @@ services:
     build:
       context: .
       dockerfile: openssh-dev/Dockerfile
+      additional_contexts:
+        base: service:base
       args:
-        UBUNTU_VERSION: "24.04"
         OPENSSH_REF: "5f98660"
     environment:
       ADMIN: sa
@@ -1012,8 +1062,9 @@ services:
     build:
       context: .
       dockerfile: openssh-dev/Dockerfile
+      additional_contexts:
+        base: service:base
       args:
-        UBUNTU_VERSION: "24.04"
         OPENSSH_REF: "5f98660"
     environment:
       ADMIN: sa
@@ -1031,6 +1082,8 @@ services:
     build:
       context: .
       dockerfile: telnet/Dockerfile
+      additional_contexts:
+        base: service:base
     environment:
       ADMIN: sa
       ADMIN_PASS: pass
@@ -1043,6 +1096,8 @@ services:
     build:
       context: .
       dockerfile: telnet-echo-issue/Dockerfile
+      additional_contexts:
+        base: service:base
     environment:
       ADMIN: sa
       ADMIN_PASS: pass
@@ -1055,6 +1110,8 @@ services:
     build:
       context: .
       dockerfile: mosh/Dockerfile
+      additional_contexts:
+        base: service:base
     environment:
       ADMIN: sa
       CONFIG: sshd_config
@@ -1069,6 +1126,8 @@ services:
     build:
       context: .
       dockerfile: mosh/Dockerfile
+      additional_contexts:
+        base: service:base
     cap_add:
       - NET_ADMIN
     environment:
@@ -1086,6 +1145,8 @@ services:
     build:
       context: .
       dockerfile: mosh/Dockerfile
+      additional_contexts:
+        base: service:base
     environment:
       ADMIN: sa
       ADMIN_PASS: pass
@@ -1153,6 +1214,8 @@ services:
     build:
       context: .
       dockerfile: gateway-ports/Dockerfile
+      additional_contexts:
+        base: service:base
     environment:
       ADMIN: sa
       CONFIG: sshd_config
@@ -1168,9 +1231,11 @@ services:
     build:
       context: .
       dockerfile: authykey/Dockerfile
+      additional_contexts:
+        base: service:base
     environment:
-      AUTHY_API_KEY: ${AUTHY_API_KEY}
-      ADMIN_LIST: ${ADMIN_LIST}
+      AUTHY_API_KEY: ${AUTHY_API_KEY:-}
+      ADMIN_LIST: ${ADMIN_LIST:-}
       # template for it is "unixUserName:email:countrycode:phoneNumber unixUserName:email:countrycode:phoneNumber"
     restart: "unless-stopped"
     ports:
@@ -1181,9 +1246,11 @@ services:
     build:
       context: .
       dockerfile: authypass/Dockerfile
+      additional_contexts:
+        base: service:base
     environment:
-      AUTHY_API_KEY: ${AUTHY_API_KEY}
-      ADMIN_LIST: ${ADMIN_LIST}
+      AUTHY_API_KEY: ${AUTHY_API_KEY:-}
+      ADMIN_LIST: ${ADMIN_LIST:-}
       # template for it is "unixUserName:email:countrycode:phoneNumber unixUserName:email:countrycode:phoneNumber"
     restart: "unless-stopped"
     ports:
@@ -1194,6 +1261,8 @@ services:
     build:
       context: .
       dockerfile: otp/Dockerfile
+      additional_contexts:
+        base: service:base
       args:
         PAM_CONFIG: otp/otp.pam_sshd
     environment:
@@ -1207,6 +1276,8 @@ services:
     build:
       context: .
       dockerfile: otp/Dockerfile
+      additional_contexts:
+        base: service:base
       args:
         PAM_CONFIG: otp/pass_otp.pam_sshd
     environment:
@@ -1221,6 +1292,8 @@ services:
     build:
       context: .
       dockerfile: yubikey-pam/Dockerfile
+      additional_contexts:
+        base: service:base
     environment:
       ADMIN: sa
     restart: "unless-stopped"
@@ -1267,6 +1340,8 @@ services:
     build:
       context: .
       dockerfile: pass/Dockerfile
+      additional_contexts:
+        base: service:base
     environment:
       ADMIN: chain1
       ADMIN_PASS: 1
@@ -1330,6 +1405,8 @@ services:
     build:
       context: .
       dockerfile: agent-forwarding-disabled/Dockerfile
+      additional_contexts:
+        base: service:base
     environment:
       ADMIN: sa
       PUB_KEY_NAME: id_rsa.pub
@@ -1364,6 +1441,8 @@ services:
     build:
       context: .
       dockerfile: pass/Dockerfile
+      additional_contexts:
+        base: service:base
     environment:
       ADMIN: sa
       ADMIN_PASS: pass
@@ -1402,6 +1481,8 @@ services:
     build:
       context: .
       dockerfile: anomaly-exec/Dockerfile
+      additional_contexts:
+        base: service:base
     environment:
       ADMIN: sa
       CONFIG: sshd_config_key
@@ -1415,6 +1496,8 @@ services:
     build:
       context: .
       dockerfile: anomaly-exec/Dockerfile
+      additional_contexts:
+        base: service:base
       args:
         SSH_SERVER_NAME: Termius
     environment:

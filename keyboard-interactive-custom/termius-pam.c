@@ -1,5 +1,6 @@
 // Copyright (c) 2022 Termius Corporation.
 #include <security/pam_modules.h>
+#include <stdlib.h>
 #include <syslog.h>
 
 int pam_sm_authenticate(pam_handle_t *pamh, int flags, int argc,
@@ -75,5 +76,5 @@ int pam_sm_open_session(pam_handle_t *pamh, int flags, int argc,
 }
 
 int pam_sm_setcred(pam_handle_t *pamh, int flags, int argc, const char **argv) {
-  return PAM_IGNORE;
+  return PAM_SUCCESS;
 }
